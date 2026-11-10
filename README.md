@@ -1,46 +1,93 @@
-# 🌐 Translate App
+# 🌐 Translate App Web
 
 ![Angular](https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white)
-![.NET](https://img.shields.io/badge/.NET-5C2D91?style=for-the-badge&logo=.net&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/postgresql-4169e1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
 
-Aplicação de tradução com front-end em Angular, API em .NET e tradução feita por um modelo de IA rodando localmente via Ollama. Usuários podem criar conta, fazer login e salvar traduções favoritas.
+## 📖 Descrição do Projeto
 
-O projeto tem duas branches:
+O **Translate App Web** é o front-end da aplicação de tradução. Ele consome a [Translate App API](https://github.com/Mureulos/translate-app-api) para que usuários autenticados traduzam textos e arquivos, além de salvar, listar e gerenciar o próprio histórico de traduções.
 
-- **`mvp`** — desafio original do [devChallenges.io](https://devchallenges.io/), focado em front-end com dados simulados no navegador
-- **`main`** — versão expandida com back-end, banco de dados, autenticação e IA integrada
+O projeto tem origem no desafio do [devChallenges.io](https://devchallenges.io/) e foi expandido para se integrar a um back-end real com autenticação.
 
----
+## ✨ Funcionalidades do Projeto
 
-## 🛠️ Stack
+- **Autenticação**: Login integrado à API, com uso de JWT (JSON Web Tokens).
+- **Tradução de Texto**: Tradução de textos entre idiomas, processada pela API.
+- **Tradução de Arquivos**: Envio de arquivos de texto, com extração e tradução do conteúdo.
+- **Histórico de Traduções**: Salvar, listar e excluir traduções vinculadas à conta do usuário.
 
-**Front-end**
-- Angular 18 (Signals, Standalone Components)
-- Tailwind CSS, PrimeNG, Angular Material
-- RxJS
+## 💻 Tecnologias e Linguagens
 
-**Back-end**
-- C# / .NET 8 Web API
-- Entity Framework Core
-- MediatR (CQRS)
-- OllamaSharp + modelo `translategemma:4b`
+- TypeScript
+- HTML e SCSS
 
-**Infraestrutura**
-- Docker & Docker Compose
-- Nginx
-- PostgreSQL
+## 🛠 Bibliotecas e Frameworks
 
----
+- **Angular 19** (Signals, Standalone Components, SSR): Base da aplicação.
+- **Tailwind CSS**: Estilização utilitária.
+- **PrimeNG** e **Angular Material**: Componentes de interface.
+- **RxJS**: Programação reativa e chamadas HTTP.
+- **Swiper**: Carrosséis.
 
-## ⚙️ Rodando localmente
+## 🗂 Estrutura do Projeto
 
-Você precisa ter o **Docker** e o **Docker Compose** instalados.
-
-```bash
-git clone <link-do-repositorio>
-cd translate-app
-docker compose up
 ```
+src/app
+├── core       # Autenticação, tokens, tipos e serviços
+├── features   # Páginas: login e dashboard
+└── shared     # Componentes e utilitários compartilhados
+```
+
+## ⚙️ Pré-requisitos e Instalação
+
+- [Node.js](https://nodejs.org/) 20+ e npm
+- A [Translate App API](https://github.com/Mureulos/translate-app-api) em execução (por padrão em `http://localhost:8080`)
+- Opcional: Docker
+
+**Passo a passo da instalação:**
+
+1. Clone o repositório:
+   ```bash
+   git clone <URL_DO_REPOSITORIO>
+   cd translate-app
+   ```
+2. Instale as dependências:
+   ```bash
+   npm ci
+   ```
+3. Se necessário, ajuste a URL da API em `src/environments/` (`baseUrl`, padrão `http://localhost:8080/api/`).
+
+## 🚀 Instruções de Uso
+
+Ambiente de desenvolvimento:
+```bash
+npm start
+```
+A aplicação estará disponível em `http://localhost:4200`.
+
+Outros comandos:
+```bash
+npm run build   # build de produção em dist/translate-app/browser
+npm test        # testes unitários
+```
+
+**Com Docker** (build com Node e servido via Nginx):
+```bash
+docker build -t translate-app-web .
+docker run -p 80:80 translate-app-web
+```
+
+O deploy também está configurado para o Netlify (`netlify.toml`).
+
+## 📚 Documentação
+
+- [Angular](https://angular.dev/)
+- [Tailwind CSS](https://tailwindcss.com/docs)
+- [PrimeNG](https://primeng.org/)
+- [Translate App API](https://github.com/Mureulos/translate-app-api)
+
+## 📄 Licença
+
+Este projeto é destinado a uso educacional e não comercial, sendo distribuído sob a licença **MIT**.
