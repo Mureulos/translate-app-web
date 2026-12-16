@@ -1,6 +1,13 @@
 [build]
-  command = "npm run build"
+  # Gera o environment.ts com a URL da API (variável API_URL no painel do Netlify) e faz o build
+  command = "node scripts/set-env.mjs && npm run build"
   publish = "dist/translate-app/browser"
 
-[[plugins]]
-  package = "@netlify/angular-runtime"
+[build.environment]
+  NODE_VERSION = "22"
+
+# App sem SSR (SPA): qualquer rota volta para o index.html e o Angular Router resolve
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
