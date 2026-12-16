@@ -59,6 +59,11 @@ src/app
    ```
 3. Se necessário, ajuste a URL da API em `src/environments/` (`baseUrl`, padrão `http://localhost:8080/api/`).
 
+
+## ☁️ Deploy gratuito (Netlify)
+
+O `netlify.toml` já está configurado. No Netlify, importe o repositório e crie a variável de ambiente `API_URL` com a URL pública da API (ex.: `https://translate-app-api.onrender.com/api/`). No build, `scripts/set-env.mjs` grava essa URL em `src/environments/environment.ts`.
+
 ## 🚀 Instruções de Uso
 
 Ambiente de desenvolvimento:

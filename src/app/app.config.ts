@@ -10,7 +10,7 @@ import { AuthInterceptor } from '@core/auth/interceptor/auth.interceptor';
 import Aura from '@primeng/themes/aura';
 import { MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
-import { environment } from '../environments/environment.development';
+import { environment } from '../environments/environment';
 import { API_URL } from './core/tokens/api.token';
 
 export const appConfig: ApplicationConfig = {
