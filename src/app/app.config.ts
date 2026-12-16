@@ -18,7 +18,6 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }), 
     provideRouter(routes), 
     provideClientHydration(withEventReplay()),
-    provideHttpClient(withFetch()),
     provideAnimations(),
     { provide: API_URL, useValue: environment.baseUrl },
     providePrimeNG({
@@ -30,8 +29,6 @@ export const appConfig: ApplicationConfig = {
       }
     }),
     MessageService,
-    provideHttpClient(
-      withInterceptors([AuthInterceptor])
-    )
+    provideHttpClient(withFetch(), withInterceptors([AuthInterceptor]))
   ]
 };

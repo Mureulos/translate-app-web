@@ -64,6 +64,15 @@ src/app
 
 O `netlify.toml` já está configurado. No Netlify, importe o repositório e crie a variável de ambiente `API_URL` com a URL pública da API (ex.: `https://translate-app-api.onrender.com/api/`). No build, `scripts/set-env.mjs` grava essa URL em `src/environments/environment.ts`.
 
+## 🔒 Segurança
+
+- **Verificação em duas etapas (2FA):** depois de entrar, clique em **2FA** no topo, leia o QR Code com um app autenticador e confirme o código. Nos próximos logins o app pede o código de 6 dígitos.
+- **Logout de verdade:** o botão *Log out* revoga o token na API, não só apaga do navegador. A sessão expira sozinha em 60 minutos.
+- **Cabeçalhos de segurança** (CSP, HSTS, anti-clickjacking) definidos no `netlify.toml`. Se a API sair do Render, ajuste o `connect-src` da CSP.
+- **Dependências:** Dependabot semanal. Pendente: atualizar o Angular 19 (fora de suporte) para a versão atual, porque os avisos restantes do `npm audit` só se resolvem com essa troca de versão major.
+
+Detalhes do lado da API: `docs/SEGURANCA.md` no repositório `translate-app-api`.
+
 ## 🚀 Instruções de Uso
 
 Ambiente de desenvolvimento:

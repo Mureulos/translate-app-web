@@ -10,6 +10,7 @@ import { ButtonModule } from 'primeng/button';
 import { CarouselModule } from 'primeng/carousel';
 import { StepperModule } from 'primeng/stepper';
 import { finalize } from 'rxjs';
+import { MfaSettingsComponent } from './components/mfa-settings/mfa-settings.component';
 import { FavoriteTranslationsComponent } from './components/favorite-translations/favorite-translations.component';
 import { PanelDisplayComponent } from "./components/panel-display/panel-display.component";
 import { PanelInputComponent } from './components/panel-input/panel-input.component';
@@ -17,7 +18,7 @@ import { PanelInputComponent } from './components/panel-input/panel-input.compon
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [PanelDisplayComponent, PanelInputComponent, StepperModule, ButtonModule, FavoriteTranslationsComponent, CarouselModule],
+  imports: [PanelDisplayComponent, PanelInputComponent, StepperModule, ButtonModule, FavoriteTranslationsComponent, CarouselModule, MfaSettingsComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
@@ -75,9 +76,12 @@ export class DashboardComponent {
     this._translate();
   }
 
+  public mfaDialogVisible = false;
+
   public logout(): void {
-    this._authService.clearToken();
-    this._messageService.add({ severity: 'success', summary: 'Success', detail: 'Logged out successfully' });
+    this._authService.logout().subscribe(() => {
+      this._messageService.add({ severity: 'success', summary: 'Success', detail: 'Logged out successfully' });
+    });
   }
 
   public translateFile(file: File): void {
