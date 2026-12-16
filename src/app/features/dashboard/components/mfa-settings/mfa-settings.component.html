@@ -1,0 +1,48 @@
+<p-dialog
+  header="Verificação em duas etapas (2FA)"
+  [modal]="true"
+  [(visible)]="visible"
+  [style]="{ width: '24rem' }"
+  [draggable]="false"
+>
+  @if (mfaEnabled() === null) {
+    <p class="text-sm">Carregando...</p>
+  } @else if (mfaEnabled()) {
+    <p class="text-sm mb-4">
+      O 2FA está <strong>ativado</strong>. Para desativar, confirme a senha e um código do app.
+    </p>
+
+    <form [formGroup]="disableForm" (ngSubmit)="confirmDisable()" class="flex flex-col gap-3">
+      <label for="mfaDisablePassword" class="text-sm">Senha</label>
+      <input id="mfaDisablePassword" type="password" pInputText formControlName="password" autocomplete="current-password" />
+
+      <label for="mfaDisableCode" class="text-sm">Código de 6 dígitos</label>
+      <input id="mfaDisableCode" type="text" inputmode="numeric" maxlength="6" pInputText formControlName="code" autocomplete="one-time-code" />
+
+      <p-button type="submit" label="Desativar 2FA" severity="danger" [loading]="loading()" [disabled]="disableForm.invalid" />
+    </form>
+  } @else if (!secret()) {
+    <p class="text-sm mb-4">
+      Proteja a conta pedindo, além da senha, um código do app autenticador
+      (Google Authenticator, Microsoft Authenticator, Authy...).
+    </p>
+    <p-button label="Configurar 2FA" (onClick)="startSetup()" [loading]="loading()" />
+  } @else {
+    <ol class="text-sm flex flex-col gap-2 mb-4 list-decimal pl-4">
+      <li>Abra o app autenticador e leia o QR Code.</li>
+      <li>Ou digite a chave: <code class="break-all select-all">{{ secret() }}</code></li>
+      <li>Digite o código de 6 dígitos que aparecer no app.</li>
+    </ol>
+
+    @if (qrCode()) {
+      <img [src]="qrCode()" alt="QR Code para o app autenticador" class="mx-auto mb-4 bg-white p-2 rounded" width="200" height="200" />
+    }
+
+    <form [formGroup]="enableForm" (ngSubmit)="confirmEnable()" class="flex flex-col gap-3">
+      <label for="mfaEnableCode" class="text-sm">Código de 6 dígitos</label>
+      <input id="mfaEnableCode" type="text" inputmode="numeric" maxlength="6" pInputText formControlName="code" autocomplete="one-time-code" />
+
+      <p-button type="submit" label="Ativar 2FA" [loading]="loading()" [disabled]="enableForm.invalid" />
+    </form>
+  }
+</p-dialog>

@@ -3,9 +3,14 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { API_URL } from '@core/tokens/api.token';
 import { LoginRequest } from '@core/types/requests/auth-request.interface';
-import { LoginResponse } from '@core/types/responses/auth-response.interface';
+import {
+  LoginResponse,
+  MfaSetupResponse,
+  MfaStatusResponse,
+} from '@core/types/responses/auth-response.interface';
+import { User } from '@core/types/user.interface';
 import { MessageService } from 'primeng/api';
-import { Observable } from 'rxjs';
+import { Observable, catchError, finalize, map, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -40,6 +45,35 @@ export class AuthService {
       `${this._apiUrl}auth/login`,
       authRequest,
     );
+  }
+
+  /** Revoga o token na API (ele deixa de valer na hora) e limpa a sessão local. */
+  public logout(): Observable<void> {
+    if (!this.getToken()) return of(undefined);
+
+    return this._http.post<unknown>(`${this._apiUrl}auth/logout`, {}).pipe(
+      map(() => undefined),
+      catchError(() => of(undefined)),
+      finalize(() => this.clearToken()),
+    );
+  }
+
+  public me(): Observable<User> {
+    return this._http
+      .get<{ response: User }>(`${this._apiUrl}user/me`)
+      .pipe(map((res) => res.response));
+  }
+
+  public mfaSetup(): Observable<MfaSetupResponse> {
+    return this._http.post<MfaSetupResponse>(`${this._apiUrl}auth/mfa/setup`, {});
+  }
+
+  public mfaEnable(code: string): Observable<MfaStatusResponse> {
+    return this._http.post<MfaStatusResponse>(`${this._apiUrl}auth/mfa/enable`, { code });
+  }
+
+  public mfaDisable(password: string, code: string): Observable<MfaStatusResponse> {
+    return this._http.post<MfaStatusResponse>(`${this._apiUrl}auth/mfa/disable`, { password, code });
   }
 
   public setToken(token: string): void {

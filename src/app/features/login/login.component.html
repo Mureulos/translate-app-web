@@ -89,11 +89,27 @@
                     />
                   </div>
 
+                  @if (mfaRequired()) {
+                    <div class="flex flex-col">
+                      <label for="mfaCodeSignIn">Authenticator code</label>
+                      <input
+                        id="mfaCodeSignIn"
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="6"
+                        autocomplete="one-time-code"
+                        pInputText
+                        placeholder="000000"
+                        formControlName="mfaCode"
+                      />
+                    </div>
+                  }
+
                   <button
                     type="submit"
                     class="btn__login py-3 px-5 mt-2 gap-4 rounded-full text-center bg-sapphire text-white font-semibold"
                   >
-                    Sign In
+                    {{ mfaRequired() ? 'Verify' : 'Sign In' }}
                   </button>
 
                   <div class="text-center mt-2">
@@ -188,8 +204,10 @@
                       pInputText
                       placeholder="Password"
                       formControlName="password"
+                      autocomplete="new-password"
                       class="!bg-white"
                     />
+                    <small class="text-xs text-iron mt-1">At least 8 characters, with letters and numbers.</small>
                   </div>
 
                   <div class="flex flex-col">

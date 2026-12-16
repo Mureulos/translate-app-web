@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   FormControl,
@@ -60,9 +60,13 @@ export class LoginComponent {
   public authScreens = [1, 2];
   public activePage: number = 0;
 
+  /** true depois que a senha foi aceita e a API pediu o código do MFA. */
+  protected mfaRequired = signal(false);
+
   protected loginForm: FormGroup = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', [Validators.required]),
+    mfaCode: new FormControl(''),
   });
 
   protected registerForm: FormGroup = new FormGroup({
@@ -71,49 +75,72 @@ export class LoginComponent {
     email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', [
       Validators.required,
-      Validators.minLength(6),
+      Validators.minLength(8),
+      Validators.maxLength(72),
+      // Pelo menos uma letra e um número (mesma regra da API)
+      Validators.pattern(/^(?=.*[A-Za-zÀ-ÿ])(?=.*\d).+$/),
     ]),
     confirmPassword: new FormControl('', [Validators.required]),
     defaultLanguage: new FormControl(null, [Validators.required]),
   });
 
   onSubmitLogin(): void {
-    if (this.loginForm.valid) {
-      const loginRequest = this.loginForm.value;
-      this._utilsService.show();
-
-      this._authService
-        .login(loginRequest)
-        .pipe(finalize(() => this._utilsService.hide()))
-        .subscribe({
-          next: (response: LoginResponse) => {
-            if (response && response.token)
-              this._authService.setToken(response.token);
-
-            this._router.navigate(['']);
-          },
-          error: (error) => {
-            this._messageService.add({
-              severity: 'error',
-              summary: 'Error',
-              detail: error.message,
-            });
-          },
-          complete: () => {
-            this._messageService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Login successful',
-            });
-          },
-        });
-    } else {
+    if (this.loginForm.invalid) {
       this._messageService.add({
         severity: 'warn',
         summary: 'Atenção',
         detail: 'Preencha os campos corretamente.',
       });
+      return;
     }
+
+    const { email, password, mfaCode } = this.loginForm.value;
+    if (this.mfaRequired() && !/^\d{6}$/.test(mfaCode ?? '')) {
+      this._messageService.add({
+        severity: 'warn',
+        summary: 'Atenção',
+        detail: 'Digite o código de 6 dígitos do app autenticador.',
+      });
+      return;
+    }
+
+    this._utilsService.show();
+
+    this._authService
+      .login({ email, password, mfaCode: this.mfaRequired() ? mfaCode : undefined })
+      .pipe(finalize(() => this._utilsService.hide()))
+      .subscribe({
+        next: (response: LoginResponse) => {
+          if (response?.mfaRequired) {
+            this.mfaRequired.set(true);
+            this._messageService.add({
+              severity: 'info',
+              summary: 'Verificação em duas etapas',
+              detail: 'Digite o código do seu app autenticador.',
+            });
+            return;
+          }
+
+          if (response?.token) this._authService.setToken(response.token);
+
+          this.mfaRequired.set(false);
+          this.loginForm.reset();
+          this._messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Login successful',
+          });
+          this._router.navigate(['']);
+        },
+        error: (error) => {
+          this.loginForm.patchValue({ mfaCode: '' });
+          this._messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error?.error?.detail ?? 'Não foi possível entrar.',
+          });
+        },
+      });
   }
 
   onSubmitRegister(): void {
@@ -166,7 +193,7 @@ export class LoginComponent {
             this._messageService.add({
               severity: 'error',
               summary: 'Erro',
-              detail: error.message || 'Falha ao registrar ou efetuar login.',
+              detail: error?.error?.detail ?? 'Falha ao registrar ou efetuar login.',
             });
           },
         });
