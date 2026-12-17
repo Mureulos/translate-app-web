@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import {
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -13,7 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { AuthService } from '@core/auth/services/auth.service';
 import { LanguageStateService } from '@core/services/language-state.service';
-import { TranslationService } from '@core/services/translation.service';
+import { FavoritesStateService } from '@core/services/favorites-state.service';
 import { UtilsService } from '@shared/utils.service';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -37,53 +38,30 @@ import { LangSelectorComponent } from '../lang-selector/lang-selector.component'
 })
 export class PanelDisplayComponent {
   private _messageService = inject(MessageService);
-  private _translationService = inject(TranslationService);
+  private _favoritesState = inject(FavoritesStateService);
   private _languageState = inject(LanguageStateService);
 
   protected authService = inject(AuthService);
 
-  public isFavorited = false;
-  public savedTranslationId: number | null = null;
   public translationControl = new FormControl('');
   public translation = input('');
   public text = input('');
 
+  /** Saved entry matching the current text and translation, if any. */
+  private _savedEntry = computed(() => {
+    const text = this.text();
+    const translation = this.translation();
+    if (!text || !translation) return undefined;
+    return this._favoritesState
+      .favorites()
+      .find((f) => f.text === text && f.translationText === translation);
+  });
+
+  public isFavorited = computed(() => !!this._savedEntry());
+
   constructor() {
     effect(() => {
-      const newValue = this.translation();
-      this.translationControl.setValue(newValue);
-
-      const currentText = this.text();
-
-      if (this.authService.isAuthenticated() && currentText && newValue) {
-        this.checkIfFavorited();
-      } else {
-        this.isFavorited = false;
-        this.savedTranslationId = null;
-      }
-    });
-  }
-
-  public checkIfFavorited(): void {
-    this._translationService.getSavedTranslation().subscribe({
-      next: (response) => {
-        this.isFavorited = false;
-        this.savedTranslationId = null;
-
-        response.response.forEach((element: any) => {
-          if (
-            element.text === this.text() &&
-            element.translationText === this.translationControl.value
-          ) {
-            this.isFavorited = true;
-            this.savedTranslationId = element.id;
-          }
-        });
-      },
-      error: (err) => {
-        this.isFavorited = false;
-        this.savedTranslationId = null;
-      },
+      this.translationControl.setValue(this.translation());
     });
   }
 
@@ -97,8 +75,8 @@ export class PanelDisplayComponent {
   }
 
   public favoriteTranslation(): void {
-    this._translationService
-      .saveTranslation(
+    this._favoritesState
+      .add(
         this.text(),
         this.translationControl.value || '',
         this._languageState.sourceLang(),
@@ -111,9 +89,8 @@ export class PanelDisplayComponent {
             summary: 'Success',
             detail: 'Translation added to favorites',
           });
-          this.checkIfFavorited();
         },
-        error: (err) => {
+        error: () => {
           this._messageService.add({
             severity: 'error',
             summary: 'Error',
@@ -124,26 +101,24 @@ export class PanelDisplayComponent {
   }
 
   public deleteFavoriteTranslation(): void {
-    if (!this.savedTranslationId) return;
+    const entry = this._savedEntry();
+    if (!entry) return;
 
-    this._translationService.deleteSavedTranslation(this.savedTranslationId)
-      .subscribe({
-        next: () => {
-          this.isFavorited = false;
-          this.savedTranslationId = null;
-          this._messageService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'Translation removed from favorites',
-          });
-        },
-        error: (err) => {
-          this._messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to remove translation from favorites',
-          });
-        },
-      });
+    this._favoritesState.remove(entry.id).subscribe({
+      next: () => {
+        this._messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Translation removed from favorites',
+        });
+      },
+      error: () => {
+        this._messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to remove translation from favorites',
+        });
+      },
+    });
   }
 }

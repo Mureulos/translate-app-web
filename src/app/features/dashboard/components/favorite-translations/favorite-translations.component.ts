@@ -2,10 +2,8 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '@core/auth/services/auth.service';
-import { TranslationService } from '@core/services/translation.service';
-import { SaveTranslationDetail } from '@core/types/responses/save-translate-response.interface';
+import { FavoritesStateService } from '@core/services/favorites-state.service';
 import { MessageService } from 'primeng/api';
-import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-favorite-translations',
@@ -16,10 +14,10 @@ import { forkJoin } from 'rxjs';
 })
 export class FavoriteTranslationsComponent implements OnInit {
   private _authService = inject(AuthService);
-  private _translationService = inject(TranslationService);
+  private _favoritesState = inject(FavoritesStateService);
   private _messageService = inject(MessageService);
 
-  public translationsSaved: SaveTranslationDetail[] = [];
+  public translationsSaved = this._favoritesState.favorites;
 
   ngOnInit() {
     if (this._authService.isAuthenticated()) {
@@ -28,65 +26,55 @@ export class FavoriteTranslationsComponent implements OnInit {
   }
 
   private loadFavoriteTranslations(): void {
-    this._translationService.getSavedTranslation().subscribe({
-      next: (response) => {
-        this.translationsSaved = response.response || [];
-      },
+    this._favoritesState.load().subscribe({
       error: () => {
         this._messageService.add({
           severity: 'error',
-          summary: 'Erro',
-          detail: 'Falha ao carregar as traduções favoritas',
+          summary: 'Error',
+          detail: 'Failed to load saved translations',
         });
       },
     });
   }
 
   public removeFromFavorites(translationId: number): void {
-    this._translationService.deleteSavedTranslation(translationId).subscribe({
+    this._favoritesState.remove(translationId).subscribe({
       next: () => {
         this._messageService.add({
           severity: 'success',
-          summary: 'Sucesso',
-          detail: 'Tradução removida dos favoritos',
+          summary: 'Success',
+          detail: 'Translation removed from favorites',
         });
-        
-        this.translationsSaved = this.translationsSaved.filter(t => t.id !== translationId);
       },
       error: () => {
         this._messageService.add({
           severity: 'error',
-          summary: 'Erro',
-          detail: 'Falha ao remover tradução dos favoritos',
+          summary: 'Error',
+          detail: 'Failed to remove translation from favorites',
         });
       },
     });
   }
 
   public clearAllFavorites(): void {
-    if (this.translationsSaved.length === 0) return;
+    if (this.translationsSaved().length === 0) return;
 
-    const deleteRequests = this.translationsSaved.map(t =>
-      this._translationService.deleteSavedTranslation(t.id)
-    );
-
-    forkJoin(deleteRequests).subscribe({
+    this._favoritesState.clear().subscribe({
       next: () => {
         this._messageService.add({
           severity: 'success',
-          summary: 'Sucesso',
-          detail: 'Todas as traduções foram removidas',
+          summary: 'Success',
+          detail: 'All translations were removed',
         });
-        this.translationsSaved = [];
       },
       error: () => {
         this._messageService.add({
           severity: 'error',
-          summary: 'Erro',
-          detail: 'Falha ao remover algumas traduções',
+          summary: 'Error',
+          detail: 'Failed to remove some translations',
         });
         this.loadFavoriteTranslations();
-      }
+      },
     });
   }
 }

@@ -42,8 +42,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       if (error.status === 0) {
         messageService.add({
           severity: 'error',
-          summary: 'Servidor Offline',
-          detail: 'Não foi possível conectar à API. Verifique se o servidor está em execução.',
+          summary: 'Server offline',
+          detail: 'Unable to reach the API. Check that the server is running.',
           life: 6000
         });
       }
@@ -69,5 +69,5 @@ function handle401Error(authService: AuthService, router: Router): Observable<Ht
   }
 
   loading = false;
-  return throwError(() => new Error('Token inválido ou expirado'));
+  return throwError(() => new Error('Invalid or expired token'));
 }

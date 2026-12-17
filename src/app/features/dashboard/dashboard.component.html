@@ -1,44 +1,48 @@
 <header
   class="absolute flex justify-end items-center px-4 py-6 z-20 h-auto w-full laptop:py-8 laptop:px-8"
 >
-  <div class="relative group inline-block">
-    <div class="bg-primary rounded-xl relative flex">
-      @if (!_authService.isAuthenticated()) {
-        <button
-          (click)="this.router.navigate(['/login'])"
-          class="group/btn relative overflow-hidden px-6 py-3 rounded-xl box-content text-xs font-bold w-12 bg-glass-effect outline outline-3 outline-offset-4 outline-primary transition-all duration-300 hover:outline-orion-nebula"
-        >
-          <div
-            class="absolute inset-0 bg-highlight-gradient opacity-0 transition-opacity duration-300 group-hover/btn:opacity-100"
-          ></div>
+  <div class="flex items-center gap-4">
+    @if (!_authService.isAuthenticated()) {
+      <button
+        (click)="this.router.navigate(['/login'])"
+        class="group/btn relative overflow-hidden inline-flex items-center justify-center gap-2 min-w-[6.5rem] px-5 py-3 rounded-xl whitespace-nowrap text-xs font-bold text-terciary bg-glass-effect outline outline-2 outline-offset-2 outline-primary transition-all duration-300 hover:outline-orion-nebula"
+      >
+        <div
+          class="absolute inset-0 bg-highlight-gradient opacity-0 transition-opacity duration-300 group-hover/btn:opacity-100"
+        ></div>
 
-          <span class="relative z-10">Sign In</span>
-        </button>
-      } @else {
-        <button
-          (click)="mfaDialogVisible = true"
-          title="Two-factor authentication"
-          class="group/btn relative overflow-hidden mr-6 px-6 py-3 rounded-xl box-content text-xs font-bold w-12 bg-glass-effect outline outline-3 outline-offset-4 outline-primary transition-all duration-300 hover:outline-orion-nebula"
-        >
-          <div
-            class="absolute inset-0 bg-highlight-gradient opacity-0 transition-opacity duration-300 group-hover/btn:opacity-100"
-          ></div>
+        <span class="relative z-10">Sign In</span>
+      </button>
+    } @else {
+      <button
+        (click)="mfaDialogVisible = true"
+        title="Two-factor authentication"
+        class="group/btn relative overflow-hidden inline-flex items-center justify-center gap-2 min-w-[6.5rem] px-5 py-3 rounded-xl whitespace-nowrap text-xs font-bold text-terciary bg-glass-effect outline outline-2 outline-offset-2 outline-primary transition-all duration-300 hover:outline-orion-nebula"
+      >
+        <div
+          class="absolute inset-0 bg-highlight-gradient opacity-0 transition-opacity duration-300 group-hover/btn:opacity-100"
+        ></div>
 
-          <span class="relative z-10"><i class="pi pi-shield"></i> 2FA</span>
-        </button>
+        <span class="relative z-10 inline-flex items-center gap-2">
+          <i class="pi pi-shield text-xs"></i>
+          2FA
+        </span>
+      </button>
 
-        <button
-          (click)="this.logout()"
-          class="group/btn relative overflow-hidden px-6 py-3 rounded-xl box-content text-xs font-bold w-12 bg-glass-effect outline outline-3 outline-offset-4 outline-primary transition-all duration-300 hover:outline-orion-nebula"
-        >
-          <div
-            class="absolute inset-0 bg-highlight-gradient opacity-0 transition-opacity duration-300 group-hover/btn:opacity-100"
-          ></div>
+      <button
+        (click)="this.logout()"
+        class="group/btn relative overflow-hidden inline-flex items-center justify-center gap-2 min-w-[6.5rem] px-5 py-3 rounded-xl whitespace-nowrap text-xs font-bold text-terciary bg-glass-effect outline outline-2 outline-offset-2 outline-primary transition-all duration-300 hover:outline-orion-nebula"
+      >
+        <div
+          class="absolute inset-0 bg-highlight-gradient opacity-0 transition-opacity duration-300 group-hover/btn:opacity-100"
+        ></div>
 
-          <span class="relative z-10">Log out</span>
-        </button>
-      }
-    </div>
+        <span class="relative z-10 inline-flex items-center gap-2">
+          <i class="pi pi-sign-out text-xs"></i>
+          Log out
+        </span>
+      </button>
+    }
   </div>
 </header>
 

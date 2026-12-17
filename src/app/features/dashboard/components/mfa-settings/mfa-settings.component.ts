@@ -79,8 +79,8 @@ export class MfaSettingsComponent {
         this.qrCode.set(null);
         this._messageService.add({
           severity: 'success',
-          summary: '2FA ativado',
-          detail: 'A partir do próximo login será pedido o código do app autenticador.',
+          summary: '2FA enabled',
+          detail: 'Starting with your next sign-in, you will be asked for a code from your authenticator app.',
         });
       },
       error: (error: HttpErrorResponse) => this.fail(error),
@@ -97,7 +97,7 @@ export class MfaSettingsComponent {
         this.loading.set(false);
         this.mfaEnabled.set(false);
         this.disableForm.reset();
-        this._messageService.add({ severity: 'warn', summary: '2FA desativado', detail: 'Sua conta voltou a usar só a senha.' });
+        this._messageService.add({ severity: 'warn', summary: '2FA disabled', detail: 'Your account now uses only your password.' });
       },
       error: (error: HttpErrorResponse) => this.fail(error),
     });
@@ -107,8 +107,8 @@ export class MfaSettingsComponent {
     this.loading.set(false);
     this._messageService.add({
       severity: 'error',
-      summary: 'Erro',
-      detail: error.error?.detail ?? 'Não foi possível concluir. Tente de novo.',
+      summary: 'Error',
+      detail: error.error?.detail ?? 'Something went wrong. Please try again.',
     });
   }
 }
