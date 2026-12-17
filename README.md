@@ -8,6 +8,8 @@
 
 Front-end do **Translate App**: uma aplicação **Angular 19** onde o usuário traduz textos e arquivos, salva as traduções no histórico e protege a conta com verificação em duas etapas.
 
+> 🚀 **Demo:** [mureulos-translate-app.netlify.app](https://mureulos-translate-app.netlify.app) · API: [translate-app-api-1k1x.onrender.com](https://translate-app-api-1k1x.onrender.com/health)
+>
 > 🔗 Back-end: [translate-app-api](https://github.com/Mureulos/translate-app-api)
 
 ## 📑 Sumário
@@ -133,7 +135,7 @@ API_URL=https://minha-api.onrender.com/api/ node scripts/set-env.mjs   # aponta 
 O front roda no plano gratuito do [Netlify](https://www.netlify.com), já configurado no [`netlify.toml`](netlify.toml):
 
 1. Importe o repositório no Netlify.
-2. Crie a variável de ambiente `API_URL` com a URL pública da API (ex.: `https://translate-app-api.onrender.com/api/`).
+2. Crie a variável de ambiente `API_URL` com a URL pública da API (hoje: `https://translate-app-api-1k1x.onrender.com/api/`).
 3. O build roda `node scripts/set-env.mjs && npm run build` e publica `dist/translate-app/browser` (Node 22).
 
 A app é publicada como SPA (sem SSR): todas as rotas voltam para o `index.html`. Depois do deploy, adicione a URL do Netlify em `Cors__AllowedOrigins` na API.
