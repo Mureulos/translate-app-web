@@ -15,6 +15,7 @@ Front-end do **Translate App**: uma aplicação **Angular 19** onde o usuário t
 ## 📑 Sumário
 
 - [Sobre o projeto](#-sobre-o-projeto)
+- [Telas](#-telas)
 - [Funcionalidades](#-funcionalidades)
 - [Tecnologias](#-tecnologias)
 - [Estrutura do projeto](#-estrutura-do-projeto)
@@ -40,6 +41,16 @@ translate-app-web (Angular)  ──HTTP/JSON──▶  translate-app-api (.NET)
 ```
 
 Este repositório é só a interface: toda a tradução, autenticação e armazenamento acontecem na API. O layout nasceu de um desafio do [devChallenges.io](https://devchallenges.io/) e foi expandido para usar um back-end real com contas de usuário.
+
+## 📸 Telas
+
+| Login | Tradução |
+|---|---|
+| ![Tela de login](docs/screenshots/login.jpg) | ![Tradução de texto](docs/screenshots/traducao.jpg) |
+| **Histórico** | **Verificação em duas etapas** |
+| ![Histórico de traduções salvas](docs/screenshots/historico.jpg) | ![Configuração do 2FA](docs/screenshots/2fa.jpg) |
+
+<sub>Prints com dados de exemplo. A chave de 2FA mostrada é fictícia.</sub>
 
 ## ✨ Funcionalidades
 
