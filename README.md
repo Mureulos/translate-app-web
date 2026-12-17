@@ -1,107 +1,163 @@
-# 🌐 Translate App Web
+# 🌐 Translate App · Web
 
-![Angular](https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular_19-DD0031?style=for-the-badge&logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-## 📖 Descrição do Projeto
+Front-end do **Translate App**: uma aplicação **Angular 19** onde o usuário traduz textos e arquivos, salva as traduções no histórico e protege a conta com verificação em duas etapas.
 
-O **Translate App Web** é o front-end da aplicação de tradução. Ele consome a [Translate App API](https://github.com/Mureulos/translate-app-api) para que usuários autenticados traduzam textos e arquivos, além de salvar, listar e gerenciar o próprio histórico de traduções.
+> 🔗 Back-end: [translate-app-api](https://github.com/Mureulos/translate-app-api)
 
-O projeto tem origem no desafio do [devChallenges.io](https://devchallenges.io/) e foi expandido para se integrar a um back-end real com autenticação.
+## 📑 Sumário
 
-## ✨ Funcionalidades do Projeto
+- [Sobre o projeto](#-sobre-o-projeto)
+- [Funcionalidades](#-funcionalidades)
+- [Tecnologias](#-tecnologias)
+- [Estrutura do projeto](#-estrutura-do-projeto)
+- [Pré-requisitos](#-pré-requisitos)
+- [Como rodar localmente](#-como-rodar-localmente)
+- [Configuração](#-configuração)
+- [Scripts](#-scripts)
+- [Deploy](#-deploy)
+- [Segurança](#-segurança)
+- [Limitações conhecidas](#-limitações-conhecidas)
+- [Projetos relacionados](#-projetos-relacionados)
+- [Licença](#-licença)
 
-- **Autenticação**: Login integrado à API, com uso de JWT (JSON Web Tokens).
-- **Tradução de Texto**: Tradução de textos entre idiomas, processada pela API.
-- **Tradução de Arquivos**: Envio de arquivos de texto, com extração e tradução do conteúdo.
-- **Histórico de Traduções**: Salvar, listar e excluir traduções vinculadas à conta do usuário.
+## 📖 Sobre o projeto
 
-## 💻 Tecnologias e Linguagens
-
-- TypeScript
-- HTML e SCSS
-
-## 🛠 Bibliotecas e Frameworks
-
-- **Angular 19** (Signals, Standalone Components, SSR): Base da aplicação.
-- **Tailwind CSS**: Estilização utilitária.
-- **PrimeNG** e **Angular Material**: Componentes de interface.
-- **RxJS**: Programação reativa e chamadas HTTP.
-- **Swiper**: Carrosséis.
-
-## 🗂 Estrutura do Projeto
+O Translate App é dividido em dois repositórios:
 
 ```
-src/app
-├── core       # Autenticação, tokens, tipos e serviços
-├── features   # Páginas: login e dashboard
-└── shared     # Componentes e utilitários compartilhados
+translate-app-web (Angular)  ──HTTP/JSON──▶  translate-app-api (.NET)
+                                                 ├─ PostgreSQL  → usuários, idiomas, histórico e memória de traduções
+                                                 ├─ Redis       → cache de traduções
+                                                 └─ IA          → Ollama (local) ou API compatível com OpenAI (Gemini)
 ```
 
-## ⚙️ Pré-requisitos e Instalação
+Este repositório é só a interface: toda a tradução, autenticação e armazenamento acontecem na API. O layout nasceu de um desafio do [devChallenges.io](https://devchallenges.io/) e foi expandido para usar um back-end real com contas de usuário.
 
-- [Node.js](https://nodejs.org/) 20+ e npm
-- A [Translate App API](https://github.com/Mureulos/translate-app-api) em execução (por padrão em `http://localhost:8080`)
+## ✨ Funcionalidades
+
+- **Contas de usuário:** cadastro, login e logout (o token é revogado na API, não só apagado do navegador).
+- **Verificação em duas etapas (2FA):** ativação por QR Code com app autenticador e pedido do código de 6 dígitos no login.
+- **Tradução de texto** com seleção de idioma de origem e destino.
+- **Tradução de arquivos** `.txt`, `.pdf`, `.png`, `.jpg` e `.jpeg` (até 5 MB, limite da API).
+- **Histórico:** salvar, listar e excluir traduções da própria conta.
+
+## 💻 Tecnologias
+
+| Categoria | Tecnologia |
+|---|---|
+| Linguagem | TypeScript · HTML · SCSS |
+| Framework | Angular 19 (Standalone Components, Signals) |
+| Estilo | Tailwind CSS |
+| Componentes | PrimeNG · Angular Material / CDK · PrimeIcons |
+| Reatividade e HTTP | RxJS · `HttpClient` com interceptor de autenticação |
+| Outros | Swiper (carrosséis) · qrcode (QR Code do 2FA) |
+| Infraestrutura | Netlify · Docker + Nginx |
+| Qualidade | Prettier · Dependabot |
+
+## 🗂 Estrutura do projeto
+
+```
+src/
+├── app/
+│   ├── core/           → Autenticação (serviço e interceptor), serviços de API, tokens e tipos
+│   ├── features/
+│   │   ├── login/      → Login e cadastro
+│   │   └── dashboard/  → Tradução, seletor de idiomas, histórico e configurações de 2FA
+│   └── shared/         → Componentes e utilitários compartilhados
+├── environments/       → URL da API (baseUrl)
+scripts/set-env.mjs     → Gera o environment.ts a partir da variável API_URL no build
+netlify.toml            → Build, rotas da SPA e cabeçalhos de segurança do Netlify
+```
+
+## 🧰 Pré-requisitos
+
+- [Node.js](https://nodejs.org/) 20 ou 22 e npm
+- A [translate-app-api](https://github.com/Mureulos/translate-app-api) rodando (por padrão em `http://localhost:8080`)
 - Opcional: Docker
 
-**Passo a passo da instalação:**
+## 🚀 Como rodar localmente
 
 1. Clone o repositório:
    ```bash
-   git clone <URL_DO_REPOSITORIO>
-   cd translate-app
+   git clone https://github.com/Mureulos/translate-app-web.git
+   cd translate-app-web
    ```
 2. Instale as dependências:
    ```bash
    npm ci
    ```
-3. Se necessário, ajuste a URL da API em `src/environments/` (`baseUrl`, padrão `http://localhost:8080/api/`).
+3. Suba a API (veja o README dela) e inicie o front:
+   ```bash
+   npm start
+   ```
 
+A aplicação fica em `http://localhost:4200`. A API já libera essa origem no CORS por padrão.
 
-## ☁️ Deploy gratuito (Netlify)
+### Com Docker
 
-O `netlify.toml` já está configurado. No Netlify, importe o repositório e crie a variável de ambiente `API_URL` com a URL pública da API (ex.: `https://translate-app-api.onrender.com/api/`). No build, `scripts/set-env.mjs` grava essa URL em `src/environments/environment.ts`.
+O `Dockerfile` faz o build com Node e serve os arquivos com Nginx:
 
-## 🔒 Segurança
-
-- **Verificação em duas etapas (2FA):** depois de entrar, clique em **2FA** no topo, leia o QR Code com um app autenticador e confirme o código. Nos próximos logins o app pede o código de 6 dígitos.
-- **Logout de verdade:** o botão *Log out* revoga o token na API, não só apaga do navegador. A sessão expira sozinha em 60 minutos.
-- **Cabeçalhos de segurança** (CSP, HSTS, anti-clickjacking) definidos no `netlify.toml`. Se a API sair do Render, ajuste o `connect-src` da CSP.
-- **Dependências:** Dependabot semanal. Pendente: atualizar o Angular 19 (fora de suporte) para a versão atual, porque os avisos restantes do `npm audit` só se resolvem com essa troca de versão major.
-
-Detalhes do lado da API: `docs/SEGURANCA.md` no repositório `translate-app-api`.
-
-## 🚀 Instruções de Uso
-
-Ambiente de desenvolvimento:
-```bash
-npm start
-```
-A aplicação estará disponível em `http://localhost:4200`.
-
-Outros comandos:
-```bash
-npm run build   # build de produção em dist/translate-app/browser
-npm test        # testes unitários
-```
-
-**Com Docker** (build com Node e servido via Nginx):
 ```bash
 docker build -t translate-app-web .
 docker run -p 80:80 translate-app-web
 ```
 
-O deploy também está configurado para o Netlify (`netlify.toml`).
+A aplicação fica em `http://localhost`. Lembre de incluir essa origem em `Cors__AllowedOrigins` na API.
 
-## 📚 Documentação
+## 🔧 Configuração
 
-- [Angular](https://angular.dev/)
-- [Tailwind CSS](https://tailwindcss.com/docs)
-- [PrimeNG](https://primeng.org/)
-- [Translate App API](https://github.com/Mureulos/translate-app-api)
+O front só precisa saber onde está a API:
+
+| Onde | Variável | Descrição | Padrão |
+|---|---|---|---|
+| `src/environments/environment*.ts` | `baseUrl` | URL base da API, terminando em `/api/` | `http://localhost:8080/api/` |
+| Build (ex.: Netlify) | `API_URL` | Se definida, `scripts/set-env.mjs` grava esse valor no `environment.ts` antes do build | — |
+
+## 📜 Scripts
+
+```bash
+npm start         # servidor de desenvolvimento em http://localhost:4200
+npm run build     # build de produção em dist/translate-app/browser
+npm run watch     # build contínuo em modo desenvolvimento
+API_URL=https://minha-api.onrender.com/api/ node scripts/set-env.mjs   # aponta o build para outra API
+```
+
+## 🚢 Deploy
+
+O front roda no plano gratuito do [Netlify](https://www.netlify.com), já configurado no [`netlify.toml`](netlify.toml):
+
+1. Importe o repositório no Netlify.
+2. Crie a variável de ambiente `API_URL` com a URL pública da API (ex.: `https://translate-app-api.onrender.com/api/`).
+3. O build roda `node scripts/set-env.mjs && npm run build` e publica `dist/translate-app/browser` (Node 22).
+
+A app é publicada como SPA (sem SSR): todas as rotas voltam para o `index.html`. Depois do deploy, adicione a URL do Netlify em `Cors__AllowedOrigins` na API.
+
+## 🔒 Segurança
+
+- **2FA:** depois de entrar, clique em **2FA** no topo, leia o QR Code com um app autenticador e confirme o código.
+- **Sessão:** o token expira em 60 minutos e o *Log out* revoga o token na API.
+- **Cabeçalhos** (CSP, HSTS, anti-clickjacking, Permissions-Policy) definidos no `netlify.toml`. Se a API sair do Render, ajuste o `connect-src` da CSP.
+- **Dependências:** Dependabot semanal.
+
+Detalhes do lado da API: [docs/SEGURANCA.md](https://github.com/Mureulos/translate-app-api/blob/master/docs/SEGURANCA.md).
+
+## 🚧 Limitações conhecidas
+
+- **Angular 19 está fora de suporte.** Os avisos restantes do `npm audit` só se resolvem atualizando Angular e PrimeNG para a versão atual.
+- **Cold start da API:** no plano gratuito do Render, a primeira requisição após um tempo parada demora cerca de 1 minuto.
+- **Tradução de imagens e PDFs** depende do OCR da API, que ainda não está disponível no deploy.
+- **Sem testes unitários** por enquanto.
+
+## 🔗 Projetos relacionados
+
+- [translate-app-api](https://github.com/Mureulos/translate-app-api): API em .NET que faz as traduções, autenticação e armazenamento.
 
 ## 📄 Licença
 
-Este projeto é destinado a uso educacional e não comercial, sendo distribuído sob a licença **MIT**.
+Projeto de estudo, distribuído sob a licença **MIT**.
