@@ -44,11 +44,24 @@ Este repositório é só a interface: toda a tradução, autenticação e armaze
 
 ## 📸 Telas
 
-| Login | Tradução |
-|---|---|
-| ![Tela de login](docs/screenshots/login.jpg) | ![Tradução de texto](docs/screenshots/traducao.jpg) |
-| **Histórico** | **Verificação em duas etapas** |
-| ![Histórico de traduções salvas](docs/screenshots/historico.jpg) | ![Configuração do 2FA](docs/screenshots/2fa.jpg) |
+**Tradução de texto**
+
+![Tradução de texto](docs/screenshots/traducao.jpg)
+
+**Histórico de traduções salvas**
+
+![Histórico de traduções salvas](docs/screenshots/historico.jpg)
+
+<details>
+<summary><b>Mais telas: login e verificação em duas etapas</b></summary>
+
+<br>
+
+![Tela de login](docs/screenshots/login.jpg)
+
+![Configuração do 2FA](docs/screenshots/2fa.jpg)
+
+</details>
 
 <sub>Prints com dados de exemplo. A chave de 2FA mostrada é fictícia.</sub>
 
