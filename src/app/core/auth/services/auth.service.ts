@@ -145,7 +145,7 @@ export class AuthService {
         this.autoLogout();
       }
     } catch (e) {
-      console.error('Falha ao processar o token', e);
+      console.error('Failed to parse the token', e);
       this.autoLogout();
     }
   }
@@ -161,8 +161,8 @@ export class AuthService {
     this._router.navigate(['/login']);
     this._messageService.add({
       severity: 'warn',
-      summary: 'Sessão Expirada',
-      detail: 'Sua sessão expirou por segurança. Faça login novamente.',
+      summary: 'Session expired',
+      detail: 'Your session expired for security reasons. Please sign in again.',
     });
   }
 }

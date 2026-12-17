@@ -88,8 +88,8 @@ export class LoginComponent {
     if (this.loginForm.invalid) {
       this._messageService.add({
         severity: 'warn',
-        summary: 'Atenção',
-        detail: 'Preencha os campos corretamente.',
+        summary: 'Warning',
+        detail: 'Please fill in the fields correctly.',
       });
       return;
     }
@@ -98,8 +98,8 @@ export class LoginComponent {
     if (this.mfaRequired() && !/^\d{6}$/.test(mfaCode ?? '')) {
       this._messageService.add({
         severity: 'warn',
-        summary: 'Atenção',
-        detail: 'Digite o código de 6 dígitos do app autenticador.',
+        summary: 'Warning',
+        detail: 'Enter the 6-digit code from your authenticator app.',
       });
       return;
     }
@@ -115,8 +115,8 @@ export class LoginComponent {
             this.mfaRequired.set(true);
             this._messageService.add({
               severity: 'info',
-              summary: 'Verificação em duas etapas',
-              detail: 'Digite o código do seu app autenticador.',
+              summary: 'Two-factor authentication',
+              detail: 'Enter the code from your authenticator app.',
             });
             return;
           }
@@ -137,7 +137,7 @@ export class LoginComponent {
           this._messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: error?.error?.detail ?? 'Não foi possível entrar.',
+            detail: error?.error?.detail ?? 'Unable to sign in.',
           });
         },
       });
@@ -150,8 +150,8 @@ export class LoginComponent {
       if (formValues.password !== formValues.confirmPassword) {
         this._messageService.add({
           severity: 'error',
-          summary: 'Erro',
-          detail: 'As senhas não coincidem.',
+          summary: 'Error',
+          detail: 'Passwords do not match.',
         });
         return;
       }
@@ -184,24 +184,24 @@ export class LoginComponent {
             }
             this._messageService.add({
               severity: 'success',
-              summary: 'Sucesso',
-              detail: 'Conta criada e login realizado com sucesso!',
+              summary: 'Success',
+              detail: 'Account created and signed in successfully!',
             });
             this._router.navigate(['']);
           },
           error: (error) => {
             this._messageService.add({
               severity: 'error',
-              summary: 'Erro',
-              detail: error?.error?.detail ?? 'Falha ao registrar ou efetuar login.',
+              summary: 'Error',
+              detail: error?.error?.detail ?? 'Failed to sign up or sign in.',
             });
           },
         });
     } else {
       this._messageService.add({
         severity: 'warn',
-        summary: 'Atenção',
-        detail: 'Preencha todos os campos corretamente.',
+        summary: 'Warning',
+        detail: 'Please fill in all fields correctly.',
       });
       this.registerForm.markAllAsTouched();
     }

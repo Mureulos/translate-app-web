@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '@core/auth/services/auth.service';
+import { FavoritesStateService } from '@core/services/favorites-state.service';
 import { LanguageStateService } from '@core/services/language-state.service';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslationResponse } from '@core/types/responses/translate-response.interface.ts';
@@ -22,7 +23,7 @@ import { PanelInputComponent } from './components/panel-input/panel-input.compon
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   public activeStep: number = 1;
   public router = inject(Router);
   public text: string = ''; 
@@ -35,9 +36,16 @@ export class DashboardComponent {
   private _utilsService = inject(UtilsService);
   private _messageService = inject(MessageService);
   private _translationService = inject(TranslationService);
+  private _favoritesState = inject(FavoritesStateService);
 
   protected _languageState = inject(LanguageStateService);
   protected _authService = inject(AuthService);
+
+  ngOnInit(): void {
+    if (this._authService.isAuthenticated()) {
+      this._favoritesState.load().subscribe({ error: () => undefined });
+    }
+  }
 
   private _translate(): void {
     if (!this.text || this.text.trim() === '') {
@@ -80,6 +88,8 @@ export class DashboardComponent {
 
   public logout(): void {
     this._authService.logout().subscribe(() => {
+      this._favoritesState.reset();
+      this.activePage = 0;
       this._messageService.add({ severity: 'success', summary: 'Success', detail: 'Logged out successfully' });
     });
   }

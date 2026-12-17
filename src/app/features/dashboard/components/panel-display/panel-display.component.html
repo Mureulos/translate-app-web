@@ -15,7 +15,7 @@
         </div>
 
         @if (authService.isAuthenticated()) {
-            @if (this.isFavorited) {
+            @if (isFavorited()) {
                 <p-button 
                     (onClick)="deleteFavoriteTranslation()"
                     icon="pi pi-star-fill"
